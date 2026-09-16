@@ -533,6 +533,10 @@ class InventoryRequestController extends Controller
         DocumentSignatoryService $signatories,
     ): Response {
         Gate::authorize('view', $inventoryRequest);
+        
+        // Memaksa sistem untuk me-refresh data terbaru dari database
+        // Termasuk nomor permintaan barang yang sudah di-custom
+        $inventoryRequest->refresh();
         $this->loadRequest($inventoryRequest);
 
         $actor = $request->user();
@@ -610,13 +614,18 @@ class InventoryRequestController extends Controller
             ),
         ])->setPaper('a4', 'portrait');
 
+        // Menambahkan anti-cache header agar browser selalu mendownload file baru
         return $pdf->download(
             str_replace(
                 '/',
                 '-',
                 $inventoryRequest->request_number,
             ).'.pdf',
-        );
+        )->withHeaders([
+            'Cache-Control' => 'no-cache, no-store, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+            'Expires' => 'Sun, 02 Jan 1990 00:00:00 GMT',
+        ]);
     }
 
     /**

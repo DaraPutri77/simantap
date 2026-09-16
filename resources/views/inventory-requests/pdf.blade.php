@@ -353,10 +353,18 @@
         @endif
     </div>
 
-    <!-- Pengecekan Logika Status TTD -->
+    <!-- Pengecekan Logika Status TTD YANG SUDAH DIPERBAIKI -->
     @php
         $rawStatus = strtolower($inventoryRequest->status->value ?? $inventoryRequest->status);
-        $isApproved = in_array($rawStatus, ['approved', 'completed', 'delivered', 'disetujui', 'selesai']);
+        $isApproved = in_array($rawStatus, [
+            'approved', 
+            'partially_approved', 
+            'ready_for_delivery', 
+            'completed', 
+            'delivered', 
+            'disetujui', 
+            'selesai'
+        ]);
         $isDelivered = in_array($rawStatus, ['completed', 'delivered', 'selesai']);
     @endphp
 
