@@ -923,19 +923,17 @@ class InventoryRequestService
         string $field,
     ): void {
         $available = (float) $item->available_stock;
-        $minimum = (float) $item->minimum_stock;
 
-        if ($available > $minimum) {
+        if ($available > 0) {
             return;
         }
 
         throw ValidationException::withMessages([
             $field => sprintf(
-                'Barang %s · %s tidak dapat diminta karena stok tersedia %s sudah mencapai batas minimum %s.',
+                'Barang %s · %s tidak dapat diminta karena stok tersedia sudah habis (%s).',
                 $item->item_code,
                 $item->name,
                 number_format($available, 2, ',', '.'),
-                number_format($minimum, 2, ',', '.'),
             ),
         ]);
     }
